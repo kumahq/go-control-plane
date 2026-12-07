@@ -23,6 +23,8 @@ jobs:
       with:
         fetch-depth: 0
         persist-credentials: false
+        # re-runs reuse the run's original SHA; a stale base would drop newer commits on force push
+        ref: main
     - name: Generate GitHub app token
       id: github-app-token
       uses: actions/create-github-app-token@5d869da34e18e7287c1daad50e0b8ea0f506ce69 # v1.11.0
@@ -31,7 +33,7 @@ jobs:
         private-key: ${{ secrets.APP_PRIVATE_KEY }}
     - name: Sync upstream changes
       id: sync
-      uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.1
+      uses: aormsby/Fork-Sync-With-Upstream-action@1090e365224fc834e7e1de521c417ded2d6fcb53 # v3.4.1
       with:
         git_config_user: ${{ env.GH_USER }}
         git_config_email: ${{ env.GH_EMAIL }}
@@ -52,6 +54,8 @@ jobs:
     - uses: actions/checkout@d632683dd7b4114ad314bca15554477dd762a938 # v4.2.0
       with:
         fetch-depth: 0
+        # a persisted GITHUB_TOKEN header overrides the app token, and github-actions[bot] cannot push release
+        persist-credentials: false
     - name: Detect version tags and Kong versions
       id: detect-tags
       shell: bash
